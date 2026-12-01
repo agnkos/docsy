@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { SlotType } from '../../../generated/prisma/enums'
+
 export const createAppointmentBodySchema = z.object({
   slotId: z.uuid(),
 })
@@ -15,7 +17,8 @@ export const appointmentResponseSchema = z.object({
   slot: z.object({
     id: z.uuid(),
     date: z.date(),
-    address: z.string(),
+    type: z.enum(SlotType),
+    address: z.string().nullable(),
     doctor: z.object({
       id: z.uuid(),
       specialization: z.string(),

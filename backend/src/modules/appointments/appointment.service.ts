@@ -17,6 +17,7 @@ const appointmentDetailSelect = {
       id: true,
       date: true,
       address: true,
+      type: true,
       doctor: {
         select: {
           id: true,

@@ -4,6 +4,7 @@ import { prisma } from '../src/db/prisma'
 const ADDRESS = '123 Health St, Springfield'
 const SLOT_HOURS_UTC = [9, 10, 11, 13, 14]
 const TODAY = '2026-11-13'
+const CHAT_HOURS_UTC = [15, 16]
 
 const weekdays = (from: string, to: string) => {
   const days: string[] = []
@@ -42,6 +43,28 @@ const smithAppointments: [string, number, 'conducted' | 'booked' | 'cancelled'][
   ['2026-11-02', 9, 'booked'],
   ['2026-11-03', 11, 'booked'],
 ]
+
+type ChatState = 'conducted' | 'booked' | 'open' | 'cancelled'
+
+// Chat appointments seeded only for dr.smith: [day, hour, state]
+// booked = chat not started yet, open = chat started and in progress
+const smithChatAppointments: [string, number, ChatState][] = [
+  ['2026-11-10', 15, 'conducted'],
+  ['2026-11-11', 16, 'conducted'],
+  ['2026-11-16', 15, 'booked'],
+  ['2026-11-17', 16, 'open'],
+  ['2026-11-18', 15, 'cancelled'],
+  ['2026-11-19', 16, 'booked'],
+]
+
+const MINUTE_MS = 60 * 1000
+
+const chatConversation = [
+  { from: 'PATIENT', content: 'Hello doctor, thank you for seeing me.' },
+  { from: 'DOCTOR', content: 'Hello! What can I help you with today?' },
+  { from: 'PATIENT', content: 'I have had a mild headache for a few days.' },
+  { from: 'DOCTOR', content: 'I see. Does it get worse in the evening?' },
+] as const
 
 SLOT_DAYS.forEach((day, d) => {
   SLOT_HOURS_UTC.forEach((hour, h) => {
@@ -153,9 +176,25 @@ async function main() {
       select: { date: true },
     })
     const existingTimes = new Set(existing.map((s) => s.date.getTime()))
-    const newSlots = SLOT_DAYS.flatMap((day) => SLOT_HOURS_UTC.map((hour) => slotDate(day, hour)))
-      .filter((date) => !existingTimes.has(date.getTime()))
-      .map((date) => ({ doctorId: doctor.id, address: ADDRESS, date }))
+    const slotsToSeed = [
+      ...SLOT_DAYS.flatMap((day) =>
+        SLOT_HOURS_UTC.map((hour) => ({
+          date: slotDate(day, hour),
+          type: 'IN_PERSON' as const,
+          address: ADDRESS,
+        })),
+      ),
+      ...SLOT_DAYS.flatMap((day) =>
+        CHAT_HOURS_UTC.map((hour) => ({
+          date: slotDate(day, hour),
+          type: 'CHAT' as const,
+          address: null,
+        })),
+      ),
+    ]
+    const newSlots = slotsToSeed
+      .filter(({ date }) => !existingTimes.has(date.getTime()))
+      .map((slot) => ({ doctorId: doctor.id, ...slot }))
     if (newSlots.length > 0) {
       await prisma.slot.createMany({ data: newSlots })
     }
@@ -177,6 +216,50 @@ async function main() {
           patientId: patients[i % patients.length].id,
           conducted: state === 'conducted',
           cancelled: state === 'cancelled',
+        },
+      })
+      await prisma.slot.update({
+        where: { id: slot.id },
+        data: { booked: state !== 'cancelled' },
+      })
+    }
+    for (const [i, [day, hour, state]] of smithChatAppointments.entries()) {
+      const slot = await prisma.slot.findFirst({
+        where: { doctorId: doctor.id, date: slotDate(day, hour), type: 'CHAT' },
+      })
+      if (!slot) continue
+
+      const hasAppointment = await prisma.appointment.count({ where: { slotId: slot.id } })
+      if (hasAppointment > 0) continue
+
+      const patient = patients[i % patients.length]
+      const hasConversation = state === 'conducted' || state === 'open'
+      const startedAt = slot.date
+
+      await prisma.appointment.create({
+        data: {
+          slotId: slot.id,
+          patientId: patient.id,
+          conducted: state === 'conducted',
+          cancelled: state === 'cancelled',
+          chat: {
+            create: {
+              isOpen: state === 'open',
+              openedAt: hasConversation ? startedAt : null,
+              closedAt:
+                state === 'conducted' ? new Date(startedAt.getTime() + 30 * MINUTE_MS) : null,
+              messages: {
+                create: hasConversation
+                  ? chatConversation.map(({ from, content }, n) => ({
+                      senderId: from === 'DOCTOR' ? doctorUser.id : patient.userId,
+                      senderRole: from,
+                      content,
+                      createdAt: new Date(startedAt.getTime() + (n + 1) * MINUTE_MS),
+                    }))
+                  : [],
+              },
+            },
+          },
         },
       })
       await prisma.slot.update({

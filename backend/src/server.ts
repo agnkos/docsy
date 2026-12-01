@@ -2,6 +2,7 @@ import 'dotenv/config'
 import Fastify from 'fastify'
 import cors from '@fastify/cors'
 import cookie from '@fastify/cookie'
+import websocket from '@fastify/websocket'
 import jwt from '@fastify/jwt'
 import { ZodTypeProvider, validatorCompiler, serializerCompiler } from 'fastify-type-provider-zod'
 import rateLimit from '@fastify/rate-limit'
@@ -35,6 +36,16 @@ fastify.register(cookie)
 fastify.register(rateLimit, { global: false })
 
 fastify.decorateRequest('currentUser')
+
+fastify.register(websocket, { options: { maxPayload: 1048576 } })
+
+fastify.register(async function (fastify) {
+  fastify.get('/echo', { websocket: true }, (socket, req) => {
+    socket.on('message', (message) => {
+      socket.send(`echo: ${message}`)
+    })
+  })
+})
 
 fastify.register(routes)
 
