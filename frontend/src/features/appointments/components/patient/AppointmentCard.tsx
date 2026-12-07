@@ -1,4 +1,4 @@
-import { Box, Card, Group, Stack, Text } from '@mantine/core'
+import { Badge, Box, Card, Group, Stack, Text } from '@mantine/core'
 
 import type { Appointment } from '../../types'
 import { paths } from '../../../../app/paths'
@@ -33,9 +33,19 @@ export const AppointmentCard = ({ appointment, variant }: AppointmentCardProps) 
               <Text lh={1} c='grayText' size='13.5' mb='2'>
                 {appointment.slot.doctor.specialization}
               </Text>
-              <Text lh={1} textWrap='wrap'>
-                {appointment.slot.address}
-              </Text>
+              {appointment.slot.type === 'CHAT' ? (
+                <Badge
+                  color='violet.6'
+                  variant='gradient'
+                  gradient={{ from: 'violet.5', to: 'lime.3', deg: 90 }}
+                >
+                  Chat
+                </Badge>
+              ) : (
+                <Text lh={1} textWrap='wrap'>
+                  {appointment.slot.address}
+                </Text>
+              )}
             </Stack>
 
             <Box className={`${classes.dateBox} ${classes[`${variant}Box`]}`}>

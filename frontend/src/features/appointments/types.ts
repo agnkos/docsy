@@ -1,3 +1,5 @@
+export type SlotType = 'IN_PERSON' | 'CHAT'
+
 export type AvailableSlot = {
   id: string
   date: string
@@ -11,6 +13,7 @@ export type AvailableSlot = {
       lastName: string
     }
   }
+  type: SlotType
 }
 
 export type CreateAppointmentBody = {
@@ -35,6 +38,7 @@ export type Appointment = {
         lastName: string
       }
     }
+    type: SlotType
   }
 }
 
@@ -48,6 +52,7 @@ export type DoctorAppointment = {
     id: string
     date: string
     address: string
+    type: SlotType
   }
   patient: {
     id: string

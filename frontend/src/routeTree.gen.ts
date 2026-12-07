@@ -14,13 +14,16 @@ import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as AuthPatientRouteImport } from './routes/_auth/_patient'
 import { Route as AuthProfileRouteImport } from './routes/_auth/profile'
+import { Route as AuthPatientChatsRouteImport } from './routes/_auth/_patient/chats'
 import { Route as AuthPatientReservationRouteImport } from './routes/_auth/_patient/reservation'
 import { Route as AuthAppointmentsAppointmentIdRouteImport } from './routes/_auth/appointments/$appointmentId'
+import { Route as AuthChatsChatIdRouteImport } from './routes/_auth/chats/$chatId'
 import { Route as AuthDashboardIndexRouteImport } from './routes/_auth/dashboard/index'
 import { Route as AuthDashboardAdminRouteImport } from './routes/_auth/dashboard/_admin'
 import { Route as AuthDashboardDoctorRouteImport } from './routes/_auth/dashboard/_doctor'
 import { Route as AuthDashboardAppointmentsRouteImport } from './routes/_auth/dashboard/appointments'
 import { Route as AuthDashboardAdminDoctorsRouteImport } from './routes/_auth/dashboard/_admin/doctors'
+import { Route as AuthDashboardDoctorChatsRouteImport } from './routes/_auth/dashboard/_doctor/chats'
 import { Route as AuthDashboardDoctorScheduleRouteImport } from './routes/_auth/dashboard/_doctor/schedule'
 
 const IndexRoute = IndexRouteImport.update({
@@ -46,6 +49,11 @@ const AuthProfileRoute = AuthProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => AuthRoute,
 } as any)
+const AuthPatientChatsRoute = AuthPatientChatsRouteImport.update({
+  id: '/chats',
+  path: '/chats',
+  getParentRoute: () => AuthPatientRoute,
+} as any)
 const AuthPatientReservationRoute = AuthPatientReservationRouteImport.update({
   id: '/reservation',
   path: '/reservation',
@@ -57,6 +65,11 @@ const AuthAppointmentsAppointmentIdRoute =
     path: '/appointments/$appointmentId',
     getParentRoute: () => AuthRoute,
   } as any)
+const AuthChatsChatIdRoute = AuthChatsChatIdRouteImport.update({
+  id: '/chats/$chatId',
+  path: '/chats/$chatId',
+  getParentRoute: () => AuthRoute,
+} as any)
 const AuthDashboardIndexRoute = AuthDashboardIndexRouteImport.update({
   id: '/dashboard/',
   path: '/dashboard/',
@@ -84,6 +97,12 @@ const AuthDashboardAdminDoctorsRoute =
     path: '/doctors',
     getParentRoute: () => AuthDashboardAdminRoute,
   } as any)
+const AuthDashboardDoctorChatsRoute =
+  AuthDashboardDoctorChatsRouteImport.update({
+    id: '/chats',
+    path: '/chats',
+    getParentRoute: () => AuthDashboardDoctorRoute,
+  } as any)
 const AuthDashboardDoctorScheduleRoute =
   AuthDashboardDoctorScheduleRouteImport.update({
     id: '/schedule',
@@ -95,23 +114,29 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/register': typeof RegisterRoute
   '/profile': typeof AuthProfileRoute
+  '/chats': typeof AuthPatientChatsRoute
   '/reservation': typeof AuthPatientReservationRoute
   '/appointments/$appointmentId': typeof AuthAppointmentsAppointmentIdRoute
+  '/chats/$chatId': typeof AuthChatsChatIdRoute
   '/dashboard': typeof AuthDashboardDoctorRouteWithChildren
   '/dashboard/appointments': typeof AuthDashboardAppointmentsRoute
   '/dashboard/': typeof AuthDashboardIndexRoute
   '/dashboard/doctors': typeof AuthDashboardAdminDoctorsRoute
+  '/dashboard/chats': typeof AuthDashboardDoctorChatsRoute
   '/dashboard/schedule': typeof AuthDashboardDoctorScheduleRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/register': typeof RegisterRoute
   '/profile': typeof AuthProfileRoute
+  '/chats': typeof AuthPatientChatsRoute
   '/reservation': typeof AuthPatientReservationRoute
   '/appointments/$appointmentId': typeof AuthAppointmentsAppointmentIdRoute
+  '/chats/$chatId': typeof AuthChatsChatIdRoute
   '/dashboard': typeof AuthDashboardIndexRoute
   '/dashboard/appointments': typeof AuthDashboardAppointmentsRoute
   '/dashboard/doctors': typeof AuthDashboardAdminDoctorsRoute
+  '/dashboard/chats': typeof AuthDashboardDoctorChatsRoute
   '/dashboard/schedule': typeof AuthDashboardDoctorScheduleRoute
 }
 export interface FileRoutesById {
@@ -121,13 +146,16 @@ export interface FileRoutesById {
   '/register': typeof RegisterRoute
   '/_auth/_patient': typeof AuthPatientRouteWithChildren
   '/_auth/profile': typeof AuthProfileRoute
+  '/_auth/_patient/chats': typeof AuthPatientChatsRoute
   '/_auth/_patient/reservation': typeof AuthPatientReservationRoute
   '/_auth/appointments/$appointmentId': typeof AuthAppointmentsAppointmentIdRoute
+  '/_auth/chats/$chatId': typeof AuthChatsChatIdRoute
   '/_auth/dashboard/_admin': typeof AuthDashboardAdminRouteWithChildren
   '/_auth/dashboard/_doctor': typeof AuthDashboardDoctorRouteWithChildren
   '/_auth/dashboard/appointments': typeof AuthDashboardAppointmentsRoute
   '/_auth/dashboard/': typeof AuthDashboardIndexRoute
   '/_auth/dashboard/_admin/doctors': typeof AuthDashboardAdminDoctorsRoute
+  '/_auth/dashboard/_doctor/chats': typeof AuthDashboardDoctorChatsRoute
   '/_auth/dashboard/_doctor/schedule': typeof AuthDashboardDoctorScheduleRoute
 }
 export interface FileRouteTypes {
@@ -136,23 +164,29 @@ export interface FileRouteTypes {
     | '/'
     | '/register'
     | '/profile'
+    | '/chats'
     | '/reservation'
     | '/appointments/$appointmentId'
+    | '/chats/$chatId'
     | '/dashboard'
     | '/dashboard/appointments'
     | '/dashboard/'
     | '/dashboard/doctors'
+    | '/dashboard/chats'
     | '/dashboard/schedule'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/register'
     | '/profile'
+    | '/chats'
     | '/reservation'
     | '/appointments/$appointmentId'
+    | '/chats/$chatId'
     | '/dashboard'
     | '/dashboard/appointments'
     | '/dashboard/doctors'
+    | '/dashboard/chats'
     | '/dashboard/schedule'
   id:
     | '__root__'
@@ -161,13 +195,16 @@ export interface FileRouteTypes {
     | '/register'
     | '/_auth/_patient'
     | '/_auth/profile'
+    | '/_auth/_patient/chats'
     | '/_auth/_patient/reservation'
     | '/_auth/appointments/$appointmentId'
+    | '/_auth/chats/$chatId'
     | '/_auth/dashboard/_admin'
     | '/_auth/dashboard/_doctor'
     | '/_auth/dashboard/appointments'
     | '/_auth/dashboard/'
     | '/_auth/dashboard/_admin/doctors'
+    | '/_auth/dashboard/_doctor/chats'
     | '/_auth/dashboard/_doctor/schedule'
   fileRoutesById: FileRoutesById
 }
@@ -214,6 +251,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthProfileRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_auth/_patient/chats': {
+      id: '/_auth/_patient/chats'
+      path: '/chats'
+      fullPath: '/chats'
+      preLoaderRoute: typeof AuthPatientChatsRouteImport
+      parentRoute: typeof AuthPatientRoute
+    }
     '/_auth/_patient/reservation': {
       id: '/_auth/_patient/reservation'
       path: '/reservation'
@@ -226,6 +270,13 @@ declare module '@tanstack/react-router' {
       path: '/appointments/$appointmentId'
       fullPath: '/appointments/$appointmentId'
       preLoaderRoute: typeof AuthAppointmentsAppointmentIdRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/chats/$chatId': {
+      id: '/_auth/chats/$chatId'
+      path: '/chats/$chatId'
+      fullPath: '/chats/$chatId'
+      preLoaderRoute: typeof AuthChatsChatIdRouteImport
       parentRoute: typeof AuthRoute
     }
     '/_auth/dashboard/': {
@@ -263,6 +314,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthDashboardAdminDoctorsRouteImport
       parentRoute: typeof AuthDashboardAdminRoute
     }
+    '/_auth/dashboard/_doctor/chats': {
+      id: '/_auth/dashboard/_doctor/chats'
+      path: '/chats'
+      fullPath: '/dashboard/chats'
+      preLoaderRoute: typeof AuthDashboardDoctorChatsRouteImport
+      parentRoute: typeof AuthDashboardDoctorRoute
+    }
     '/_auth/dashboard/_doctor/schedule': {
       id: '/_auth/dashboard/_doctor/schedule'
       path: '/schedule'
@@ -274,10 +332,12 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthPatientRouteChildren {
+  AuthPatientChatsRoute: typeof AuthPatientChatsRoute
   AuthPatientReservationRoute: typeof AuthPatientReservationRoute
 }
 
 const AuthPatientRouteChildren: AuthPatientRouteChildren = {
+  AuthPatientChatsRoute: AuthPatientChatsRoute,
   AuthPatientReservationRoute: AuthPatientReservationRoute,
 }
 
@@ -297,10 +357,12 @@ const AuthDashboardAdminRouteWithChildren =
   AuthDashboardAdminRoute._addFileChildren(AuthDashboardAdminRouteChildren)
 
 interface AuthDashboardDoctorRouteChildren {
+  AuthDashboardDoctorChatsRoute: typeof AuthDashboardDoctorChatsRoute
   AuthDashboardDoctorScheduleRoute: typeof AuthDashboardDoctorScheduleRoute
 }
 
 const AuthDashboardDoctorRouteChildren: AuthDashboardDoctorRouteChildren = {
+  AuthDashboardDoctorChatsRoute: AuthDashboardDoctorChatsRoute,
   AuthDashboardDoctorScheduleRoute: AuthDashboardDoctorScheduleRoute,
 }
 
@@ -311,6 +373,7 @@ interface AuthRouteChildren {
   AuthPatientRoute: typeof AuthPatientRouteWithChildren
   AuthProfileRoute: typeof AuthProfileRoute
   AuthAppointmentsAppointmentIdRoute: typeof AuthAppointmentsAppointmentIdRoute
+  AuthChatsChatIdRoute: typeof AuthChatsChatIdRoute
   AuthDashboardAdminRoute: typeof AuthDashboardAdminRouteWithChildren
   AuthDashboardDoctorRoute: typeof AuthDashboardDoctorRouteWithChildren
   AuthDashboardAppointmentsRoute: typeof AuthDashboardAppointmentsRoute
@@ -321,6 +384,7 @@ const AuthRouteChildren: AuthRouteChildren = {
   AuthPatientRoute: AuthPatientRouteWithChildren,
   AuthProfileRoute: AuthProfileRoute,
   AuthAppointmentsAppointmentIdRoute: AuthAppointmentsAppointmentIdRoute,
+  AuthChatsChatIdRoute: AuthChatsChatIdRoute,
   AuthDashboardAdminRoute: AuthDashboardAdminRouteWithChildren,
   AuthDashboardDoctorRoute: AuthDashboardDoctorRouteWithChildren,
   AuthDashboardAppointmentsRoute: AuthDashboardAppointmentsRoute,
