@@ -1,9 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
+import ChatsPage from '../../../../pages/doctor/ChatsPage'
 
 export const Route = createFileRoute('/_auth/dashboard/_doctor/chats')({
-  component: RouteComponent,
+  component: ChatsPage,
 })
-
-function RouteComponent() {
-  return <div>Hello "/_auth/dashboard/_doctor/chats"!</div>
-}

@@ -29,3 +29,9 @@ export const formatDate = (date: string) =>
   })
 
 export const formatShortDate = (date: string) => new Date(date).toLocaleDateString('en-US', {})
+
+export const formatDateWithHour = (date: string) =>
+  new Date(date).toLocaleString('en-US', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  })

@@ -59,6 +59,7 @@ export const appointmentsQuerySchema = z.object({
   sortOrder: z.enum(['asc', 'desc']).default('asc'),
   limit: z.coerce.number().int().positive().max(100).default(20),
   offset: z.coerce.number().int().min(0).default(0),
+  type: z.enum(['CHAT', 'IN_PERSON']).optional(),
 })
 export type AppointmentsQuery = z.infer<typeof appointmentsQuerySchema>
 

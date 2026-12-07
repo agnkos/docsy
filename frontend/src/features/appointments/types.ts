@@ -64,9 +64,10 @@ export type DoctorAppointment = {
 }
 
 export type DoctorAppointmentsParams = {
-  conducted: boolean
+  conducted?: boolean
   sortOrder: 'asc' | 'desc'
   limit?: number
+  type?: SlotType
 }
 
 export type AppointmentDetail = Appointment & {

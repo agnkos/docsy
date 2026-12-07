@@ -180,6 +180,7 @@ const getAppointments = async (
     sortOrder,
     limit,
     offset,
+    type,
   }: AppointmentsQuery,
 ) => {
   const where: Prisma.AppointmentWhereInput = {
@@ -188,6 +189,7 @@ const getAppointments = async (
       buildStatusFilter(user.role, { conducted, cancelled }),
       buildSearchFilter(user.role, { patient, doctor }),
       buildDateFilter({ dateFrom, dateTo }),
+      type ? { slot: { type } } : {},
     ],
   }
 
