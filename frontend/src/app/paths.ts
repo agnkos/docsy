@@ -14,5 +14,5 @@ export const paths = {
   APPOINTMENTS: '/dashboard/appointments',
   DOCTOR_CHATS: '/dashboard/chats',
   PATIENT_CHATS: '/chats',
-  CHAT: '/chats/$chatId',
+  CHAT: '/chats/$appointmentId',
 } satisfies Record<string, AppPath>

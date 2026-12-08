@@ -29,6 +29,7 @@ const DoctorChatsList = () => {
           key={appointment.id}
           patientName={`${appointment.patient.user.firstName} ${appointment.patient.user.lastName}`}
           date={appointment.slot.date}
+          appointmentId={appointment.id}
         />
       ))}
     </Stack>
