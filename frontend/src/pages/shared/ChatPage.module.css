@@ -1,0 +1,16 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  height: calc(
+    100dvh - var(--app-shell-header-offset, 0px) - var(--app-shell-footer-offset, 0px) - 72px
+  );
+  min-height: 320px;
+}
+
+@media (max-width: 450px) {
+  .root {
+    height: calc(
+      100dvh - var(--app-shell-header-offset, 0px) - var(--app-shell-footer-offset, 0px) - 64px
+    );
+  }
+}
