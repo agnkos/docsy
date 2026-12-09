@@ -1,0 +1,49 @@
+import { prisma } from '../../db/prisma'
+import { ForbiddenError, NotFoundError } from '../../errors/http-error'
+
+export type ParticipantRole = 'DOCTOR' | 'PATIENT'
+
+export async function getParticipantRole(appointmentId: string, userId: string) {
+  const appointment = await prisma.appointment.findUnique({
+    where: { id: appointmentId },
+    select: {
+      cancelled: true,
+      patient: { select: { userId: true } },
+      slot: { select: { type: true, doctor: { select: { userId: true } } } },
+    },
+  })
+  if (!appointment || appointment.cancelled || appointment.slot.type !== 'CHAT') return null
+  if (appointment.slot.doctor.userId === userId) return 'DOCTOR' as const
+  if (appointment.patient.userId === userId) return 'PATIENT' as const
+  return null
+}
+
+export async function openChat(appointmentId: string, doctorUserId: string) {
+  const role = await getParticipantRole(appointmentId, doctorUserId)
+  if (role === null) throw new NotFoundError('Appointment not found')
+  if (role !== 'DOCTOR') throw new ForbiddenError('Only the doctor can start the chat')
+
+  return prisma.chat.upsert({
+    where: { appointmentId },
+    create: { appointmentId, isOpen: true, openedAt: new Date() },
+    update: { isOpen: true, openedAt: new Date() },
+  })
+}
+
+export async function isChatOpen(appointmentId: string) {
+  const chat = await prisma.chat.findUnique({ where: { appointmentId }, select: { isOpen: true } })
+  return chat?.isOpen ?? false
+}
+
+export async function createMessage(
+  appointmentId: string,
+  senderId: string,
+  senderRole: ParticipantRole,
+  content: string,
+) {
+  const chat = await prisma.chat.findUnique({ where: { appointmentId } })
+  if (!chat?.isOpen) return null
+  return prisma.chatMessage.create({
+    data: { chatId: chat.id, senderId, senderRole, content },
+  })
+}

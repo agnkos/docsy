@@ -39,13 +39,13 @@ fastify.decorateRequest('currentUser')
 
 fastify.register(websocket, { options: { maxPayload: 1048576 } })
 
-fastify.register(async function (fastify) {
-  fastify.get('/echo', { websocket: true }, (socket, req) => {
-    socket.on('message', (message) => {
-      socket.send(`echo: ${message}`)
-    })
-  })
-})
+// fastify.register(async function (fastify) {
+//   fastify.get('/echo', { websocket: true }, (socket, req) => {
+//     socket.on('message', (message) => {
+//       socket.send(`echo: ${message}`)
+//     })
+//   })
+// })
 
 fastify.register(routes)
 

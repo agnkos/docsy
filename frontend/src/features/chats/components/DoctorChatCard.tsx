@@ -2,8 +2,7 @@ import { Card, Group, Text } from '@mantine/core'
 
 import { palette } from '../../../styles/colors'
 import { formatDateWithHour } from '../../../utils/helpers'
-import ButtonLink from '../../../components/ui/ButtonLink'
-import { paths } from '../../../app/paths'
+import StartChatButton from './StartChatButton'
 
 type DoctorsChatCardProps = {
   patientName: string
@@ -21,9 +20,7 @@ const DoctorChatCard = ({ patientName, date, appointmentId }: DoctorsChatCardPro
             {formatDateWithHour(date)}
           </Text>
         </div>
-        <ButtonLink to={paths.CHAT} params={{ appointmentId }} bg='lime.4'>
-          Start chat
-        </ButtonLink>
+        <StartChatButton appointmentId={appointmentId} />
       </Group>
     </Card>
   )

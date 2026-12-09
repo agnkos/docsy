@@ -7,6 +7,7 @@ import classes from './DoctorAppointmentCard.module.css'
 import { palette } from '../../../../styles/colors'
 import { paths } from '../../../../app/paths'
 import ButtonLink from '../../../../components/ui/ButtonLink'
+import StartChatButton from '../../../chats/components/StartChatButton'
 
 type DoctorAppointmentCardProps = {
   appointment: DoctorAppointment
@@ -45,7 +46,7 @@ const DoctorAppointmentCard = ({ appointment, variant }: DoctorAppointmentCardPr
               {appointment.slot.address}
             </Text>
           </Box>
-          <Box className={classes.editButton}>
+          <Group className={classes.editButton} gap='8'>
             <ButtonLink
               leftSection={<Pencil size={16} />}
               variant='light'
@@ -54,7 +55,8 @@ const DoctorAppointmentCard = ({ appointment, variant }: DoctorAppointmentCardPr
             >
               Edit
             </ButtonLink>
-          </Box>
+            {appointment.slot.type === 'CHAT' && <StartChatButton appointmentId={appointment.id} />}
+          </Group>
         </Group>
       </Card.Section>
     </Card>
