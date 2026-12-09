@@ -13,6 +13,8 @@ import { getApiErrorMessage } from '../../api/getApiErrorMesage'
 import { mockMessages } from '../../features/chats/mockMessages'
 
 import classes from './ChatPage.module.css'
+import { useState } from 'react'
+import type { ChatMessage } from '../../features/chats/types'
 
 const route = getRouteApi('/_auth/chats/$appointmentId')
 
@@ -20,6 +22,21 @@ const ChatPage = () => {
   const { appointmentId } = route.useParams()
   const user = useAuthStore((state) => state.user)
   const { data: appointment, isLoading, isError, error } = useAppointment(appointmentId)
+  const [messages, setMessages] = useState<ChatMessage[]>(mockMessages)
+
+  const handleSend = (content: string) => {
+    const senderRole = user?.role
+    if (senderRole !== 'PATIENT' && senderRole !== 'DOCTOR') return
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: crypto.randomUUID(),
+        senderRole,
+        content,
+        createdAt: new Date().toISOString(),
+      },
+    ])
+  }
 
   if (isLoading) return <LoadingSpinner />
   if (isError || !appointment) return <Text c={palette.alert}>{getApiErrorMessage(error)}</Text>
@@ -31,8 +48,8 @@ const ChatPage = () => {
         date={appointment.slot.date}
         backTo={user?.role === 'DOCTOR' ? paths.DOCTOR_CHATS : paths.PATIENT_CHATS}
       />
-      <ChatMessages messages={mockMessages} currentRole={user?.role} />
-      <ChatInput />
+      <ChatMessages messages={messages} currentRole={user?.role} />
+      <ChatInput onSend={handleSend} />
     </Stack>
   )
 }

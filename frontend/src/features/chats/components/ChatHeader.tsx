@@ -29,7 +29,7 @@ const ChatHeader = ({ patientName, date, backTo }: ChatHeaderProps) => {
       >
         Back to chats
       </Button>
-      <Card w='100%' padding='18' radius={14} withBorder bd='1px solid gray.2'>
+      <Card w='100%' px='18' py='8' radius={6} withBorder bd='1px solid gray.2'>
         <Group justify='space-between' wrap='nowrap' flex={1} miw={0}>
           <Group gap='4'>
             <Text>Chat with:</Text>
