@@ -47,3 +47,20 @@ export async function createMessage(
     data: { chatId: chat.id, senderId, senderRole, content },
   })
 }
+
+const getMessagesByChatId = async (id: string) => {
+  const chat = await prisma.chat.findUnique({
+    where: { appointmentId: id },
+    select: { id: true },
+  })
+  if (!chat) throw new NotFoundError('Chat not found')
+
+  return prisma.chatMessage.findMany({
+    where: { chatId: chat.id },
+    orderBy: { createdAt: 'asc' },
+  })
+}
+
+export const chatService = {
+  getMessagesByChatId,
+}
