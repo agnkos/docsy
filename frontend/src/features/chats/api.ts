@@ -1,6 +1,7 @@
 import { apiClient } from '../../api/client'
+import type { ChatMessage } from './types'
 
 export const openChat = (appointmentId: string) => apiClient.post(`/chats/${appointmentId}/open`)
 
 export const getMessagesByChatId = (appointmentId: string) =>
-  apiClient.get(`/chats/${appointmentId}`).then((r) => r.data)
+  apiClient.get<ChatMessage[]>(`/chats/${appointmentId}`).then((r) => r.data)

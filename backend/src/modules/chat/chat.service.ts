@@ -48,12 +48,15 @@ export async function createMessage(
   })
 }
 
-const getMessagesByChatId = async (id: string) => {
+const getMessagesByChatId = async (appointmentId: string, userId: string) => {
+  const role = await getParticipantRole(appointmentId, userId)
+  if (role === null) throw new NotFoundError('Appointment not found')
+
   const chat = await prisma.chat.findUnique({
-    where: { appointmentId: id },
+    where: { appointmentId },
     select: { id: true },
   })
-  if (!chat) throw new NotFoundError('Chat not found')
+  if (!chat) return []
 
   return prisma.chatMessage.findMany({
     where: { chatId: chat.id },

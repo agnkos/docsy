@@ -11,6 +11,7 @@ import { useAuthStore } from '../../stores/authStore'
 import { palette } from '../../styles/colors'
 import { getApiErrorMessage } from '../../api/getApiErrorMesage'
 import { useChatSocket } from '../../features/chats/hooks/useChatSocket'
+import { useChatMessages } from '../../features/chats/hooks/useChatMessages'
 
 import classes from './ChatPage.module.css'
 
@@ -20,7 +21,8 @@ const ChatPage = () => {
   const { appointmentId } = route.useParams()
   const user = useAuthStore((state) => state.user)
   const { data: appointment, isLoading, isError, error } = useAppointment(appointmentId)
-  const { isReady, isChatOpen, messages, sendMessage } = useChatSocket(appointmentId)
+  const { isReady, isChatOpen, sendMessage } = useChatSocket(appointmentId)
+  const { data: messages = [] } = useChatMessages(appointmentId)
 
   if (isLoading) return <LoadingSpinner />
   if (isError || !appointment) return <Text c={palette.alert}>{getApiErrorMessage(error)}</Text>

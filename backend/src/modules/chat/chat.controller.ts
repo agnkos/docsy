@@ -88,7 +88,10 @@ const getMessagesByChatId = async (
   request: FastifyRequest<{ Params: ChatParams }>,
   reply: FastifyReply,
 ) => {
-  const result = await chatService.getMessagesByChatId(request.params.appointmentId)
+  const result = await chatService.getMessagesByChatId(
+    request.params.appointmentId,
+    request.currentUser.id,
+  )
   reply.code(200).send(result)
 }
 
