@@ -1,3 +1,5 @@
+import type { AppointmentChat } from '../chats/types'
+
 export type SlotType = 'IN_PERSON' | 'CHAT'
 
 export type AvailableSlot = {
@@ -40,6 +42,7 @@ export type Appointment = {
     }
     type: SlotType
   }
+  chat: AppointmentChat
 }
 
 export type DoctorAppointment = {
@@ -61,6 +64,7 @@ export type DoctorAppointment = {
       lastName: string
     }
   }
+  chat: AppointmentChat
 }
 
 export type DoctorAppointmentsParams = {

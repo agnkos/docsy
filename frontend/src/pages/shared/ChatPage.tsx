@@ -21,7 +21,7 @@ const ChatPage = () => {
   const { appointmentId } = route.useParams()
   const user = useAuthStore((state) => state.user)
   const { data: appointment, isLoading, isError, error } = useAppointment(appointmentId)
-  const { isReady, isChatOpen, sendMessage } = useChatSocket(appointmentId)
+  const { isReady, status, sendMessage } = useChatSocket(appointmentId)
   const { data: messages = [] } = useChatMessages(appointmentId)
 
   if (isLoading) return <LoadingSpinner />
@@ -33,11 +33,16 @@ const ChatPage = () => {
         patientName={`${appointment.patient.user.firstName} ${appointment.patient.user.lastName}`}
         date={appointment.slot.date}
         backTo={user?.role === 'DOCTOR' ? paths.DOCTOR_CHATS : paths.PATIENT_CHATS}
+        appointmentId={appointmentId}
+        status={status}
       />
       <ChatMessages messages={messages} currentRole={user?.role} />
       {!isReady && <Text size='sm'>Connecting…</Text>}
-      {isReady && !isChatOpen && <Text size='sm'>Waiting for the doctor to start the chat…</Text>}
-      <ChatInput onSend={sendMessage} />
+      {isReady && status === 'NOT_STARTED' && user?.role === 'PATIENT' && (
+        <Text size='sm'>Waiting for the doctor to start the chat…</Text>
+      )}
+      {status === 'CLOSED' && <Text size='sm'>This chat has been closed.</Text>}
+      <ChatInput onSend={sendMessage} isChatOpen={status === 'OPEN'} />
     </Stack>
   )
 }

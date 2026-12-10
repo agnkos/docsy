@@ -1,6 +1,6 @@
 import { Button } from '@mantine/core'
 
-import { useOpenChat } from '../hooks/useChatOpen'
+import { useOpenChat } from '../hooks/useOpenChat'
 
 const StartChatButton = ({ appointmentId }: { appointmentId: string }) => {
   const { mutate, isPending } = useOpenChat()

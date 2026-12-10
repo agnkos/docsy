@@ -2,6 +2,7 @@ import { prisma } from '../../db/prisma'
 import { ForbiddenError, NotFoundError } from '../../errors/http-error'
 
 export type ParticipantRole = 'DOCTOR' | 'PATIENT'
+export type ChatStatus = 'NOT_STARTED' | 'OPEN' | 'CLOSED'
 
 export async function getParticipantRole(appointmentId: string, userId: string) {
   const appointment = await prisma.appointment.findUnique({
@@ -26,13 +27,34 @@ export async function openChat(appointmentId: string, doctorUserId: string) {
   return prisma.chat.upsert({
     where: { appointmentId },
     create: { appointmentId, isOpen: true, openedAt: new Date() },
-    update: { isOpen: true, openedAt: new Date() },
+    update: { isOpen: true, openedAt: new Date(), closedAt: null },
   })
 }
 
 export async function isChatOpen(appointmentId: string) {
   const chat = await prisma.chat.findUnique({ where: { appointmentId }, select: { isOpen: true } })
   return chat?.isOpen ?? false
+}
+
+export async function closeChat(appointmentId: string, doctorUserId: string) {
+  const role = await getParticipantRole(appointmentId, doctorUserId)
+  if (role === null) throw new NotFoundError('Appointment not found')
+  if (role !== 'DOCTOR') throw new ForbiddenError('Only the doctor can close the chat')
+
+  const { count } = await prisma.chat.updateMany({
+    where: { appointmentId, isOpen: true },
+    data: { isOpen: false, closedAt: new Date() },
+  })
+  return count > 0
+}
+
+export async function getChatStatus(appointmentId: string): Promise<ChatStatus> {
+  const chat = await prisma.chat.findUnique({
+    where: { appointmentId },
+    select: { isOpen: true, openedAt: true },
+  })
+  if (chat?.isOpen) return 'OPEN'
+  return chat?.openedAt ? 'CLOSED' : 'NOT_STARTED'
 }
 
 export async function createMessage(

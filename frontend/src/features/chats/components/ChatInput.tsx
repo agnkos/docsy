@@ -8,9 +8,10 @@ import classes from './ChatInput.module.css'
 
 type ChatInputProps = {
   onSend: (content: string) => void
+  isChatOpen: boolean
 }
 
-const ChatInput = ({ onSend }: ChatInputProps) => {
+const ChatInput = ({ onSend, isChatOpen }: ChatInputProps) => {
   const [value, setValue] = useState('')
   const trimmed = value.trim()
 
@@ -46,7 +47,7 @@ const ChatInput = ({ onSend }: ChatInputProps) => {
         radius={14}
         color={palette.violet}
         aria-label='Send message'
-        disabled={!trimmed}
+        disabled={!trimmed || !isChatOpen}
         onClick={send}
       >
         <SendHorizontal size={18} />

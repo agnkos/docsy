@@ -2,12 +2,14 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 
 import { useAuthStore } from '../../../stores/authStore'
-import type { ChatMessage } from '../types'
+import type { ChatMessage, ChatStatus } from '../types'
+import { appointmentsKeys } from '../../appointments/queryKeys'
 import { chatsKeys } from '../queryKeys'
 
 type ServerEvent =
-  | { type: 'ready'; isOpen: boolean }
+  | { type: 'ready'; status: ChatStatus }
   | { type: 'chat.opened' }
+  | { type: 'chat.closed' }
   | { type: 'chat.message'; message: ChatMessage }
   | { type: 'error'; message: string }
 
@@ -15,7 +17,7 @@ export const useChatSocket = (appointmentId: string) => {
   const queryClient = useQueryClient()
   const socketRef = useRef<WebSocket | null>(null)
   const [isReady, setIsReady] = useState(false)
-  const [isChatOpen, setIsChatOpen] = useState(false)
+  const [status, setStatus] = useState<ChatStatus>('NOT_STARTED')
 
   useEffect(() => {
     const socket = new WebSocket(`${import.meta.env.VITE_WS_URL}/ws/chats/${appointmentId}`)
@@ -30,9 +32,11 @@ export const useChatSocket = (appointmentId: string) => {
       const event = JSON.parse(e.data) as ServerEvent
       if (event.type === 'ready') {
         setIsReady(true)
-        setIsChatOpen(event.isOpen)
-      } else if (event.type === 'chat.opened') {
-        setIsChatOpen(true)
+        setStatus(event.status)
+      } else if (event.type === 'chat.opened' || event.type === 'chat.closed') {
+        setStatus(event.type === 'chat.opened' ? 'OPEN' : 'CLOSED')
+        queryClient.invalidateQueries({ queryKey: appointmentsKeys.appointments })
+        queryClient.invalidateQueries({ queryKey: appointmentsKeys.appointment(appointmentId) })
       } else if (event.type === 'chat.message') {
         // setMessages((prev) => [...prev, event.message])
         queryClient.setQueryData<ChatMessage[]>(chatsKeys.messages(appointmentId), (old = []) =>
@@ -50,5 +54,5 @@ export const useChatSocket = (appointmentId: string) => {
     socketRef.current?.send(JSON.stringify({ type: 'message', content }))
   }, [])
 
-  return { isReady, isChatOpen, sendMessage }
+  return { isReady, status, sendMessage }
 }

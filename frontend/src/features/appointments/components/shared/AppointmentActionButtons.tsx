@@ -5,8 +5,8 @@ import { CircleAlert } from 'lucide-react'
 import { useCancelAppointment } from '../../hooks/useCancelAppoinment'
 import AlertDialog from '../../../../components/ui/AlertDialog'
 import type { Appointment } from '../../types'
-import ButtonLink from '../../../../components/ui/ButtonLink'
-import { paths } from '../../../../app/paths'
+import ChatActionButton from '../../../chats/components/ChatActionButton'
+import { getChatStatus } from '../../../chats/utils'
 
 type AppointmentActionButtonsProps = { appointment: Appointment }
 
@@ -24,9 +24,10 @@ const AppointmentActionButtons = ({ appointment }: AppointmentActionButtonsProps
         {/* to be implemented */}
         {/* <Button>Reschedule</Button> */}
         {appointment.slot.type === 'CHAT' && (
-          <ButtonLink to={paths.CHAT} params={{ appointmentId: appointment.id }}>
-            Join chat
-          </ButtonLink>
+          <ChatActionButton
+            appointmentId={appointment.id}
+            status={getChatStatus(appointment.chat)}
+          />
         )}
       </Group>
       <AlertDialog

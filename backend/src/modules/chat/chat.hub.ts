@@ -1,8 +1,10 @@
 import type { WebSocket } from 'ws'
+import { ChatStatus } from './chat.service'
 
 export type ChatServerEvent =
-  | { type: 'ready'; isOpen: boolean }
+  | { type: 'ready'; status: ChatStatus }
   | { type: 'chat.opened' }
+  | { type: 'chat.closed' }
   | {
       type: 'chat.message'
       message: { id: string; senderRole: 'PATIENT' | 'DOCTOR'; content: string; createdAt: string }

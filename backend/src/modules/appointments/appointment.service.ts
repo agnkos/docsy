@@ -30,6 +30,7 @@ const appointmentDetailSelect = {
   patient: {
     select: { id: true, user: { select: { firstName: true, lastName: true } } },
   },
+  chat: { select: { isOpen: true, openedAt: true } },
 } satisfies Prisma.AppointmentSelect
 
 const bookAppointment = async (slotId: string, userId: string) => {

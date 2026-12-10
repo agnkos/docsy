@@ -21,6 +21,19 @@ export const chatRoutes: FastifyPluginAsyncZod = async (fastify) => {
     chatController.openChat,
   )
 
+  fastify.post(
+    '/chats/:appointmentId/close',
+    {
+      onRequest: authenticate,
+      preHandler: requireRole(Role.DOCTOR),
+      schema: {
+        params: chatParamsSchema,
+        response: { 204: z.null() },
+      },
+    },
+    chatController.closeChat,
+  )
+
   fastify.get(
     '/ws/chats/:appointmentId',
     { websocket: true, schema: { params: chatParamsSchema } },

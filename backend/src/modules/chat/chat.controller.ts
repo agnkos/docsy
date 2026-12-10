@@ -5,9 +5,10 @@ import { chatHub } from './chat.hub'
 import { clientEventSchema, type ChatParams } from './chat.schemas'
 import {
   chatService,
+  closeChat,
   createMessage,
+  getChatStatus,
   getParticipantRole,
-  isChatOpen,
   openChat,
 } from './chat.service'
 
@@ -20,6 +21,16 @@ const openChatHandler = async (
   const { appointmentId } = request.params
   await openChat(appointmentId, request.currentUser.id)
   chatHub.broadcast(appointmentId, { type: 'chat.opened' })
+  reply.code(204).send()
+}
+
+const closeChatHandler = async (
+  request: FastifyRequest<{ Params: ChatParams }>,
+  reply: FastifyReply,
+) => {
+  const { appointmentId } = request.params
+  const wasClosed = await closeChat(appointmentId, request.currentUser.id)
+  if (wasClosed) chatHub.broadcast(appointmentId, { type: 'chat.closed' })
   reply.code(204).send()
 }
 
@@ -48,7 +59,7 @@ const chatSocketHandler = (socket: WebSocket, request: FastifyRequest<{ Params: 
         return socket.close(4401, 'Unauthorized')
       }
       chatHub.join(appointmentId, socket)
-      socket.send(JSON.stringify({ type: 'ready', isOpen: await isChatOpen(appointmentId) }))
+      socket.send(JSON.stringify({ type: 'ready', status: await getChatStatus(appointmentId) }))
       return
     }
 
@@ -97,6 +108,7 @@ const getMessagesByChatId = async (
 
 export const chatController = {
   openChat: openChatHandler,
+  closeChat: closeChatHandler,
   chatSocket: chatSocketHandler,
   getMessagesByChatId,
 }

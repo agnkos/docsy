@@ -2,15 +2,17 @@ import { Card, Group, Text } from '@mantine/core'
 
 import { palette } from '../../../styles/colors'
 import { formatDateWithHour } from '../../../utils/helpers'
-import StartChatButton from './StartChatButton'
+import ChatActionButton from './ChatActionButton'
+import type { ChatStatus } from '../types'
 
 type DoctorsChatCardProps = {
   patientName: string
   date: string
   appointmentId: string
+  status: ChatStatus
 }
 
-const DoctorChatCard = ({ patientName, date, appointmentId }: DoctorsChatCardProps) => {
+const DoctorChatCard = ({ patientName, date, appointmentId, status }: DoctorsChatCardProps) => {
   return (
     <Card w='100%' padding='18' radius={14} withBorder bd='1px solid gray.2'>
       <Group justify='space-between' wrap='nowrap'>
@@ -20,7 +22,7 @@ const DoctorChatCard = ({ patientName, date, appointmentId }: DoctorsChatCardPro
             {formatDateWithHour(date)}
           </Text>
         </div>
-        <StartChatButton appointmentId={appointmentId} />
+        <ChatActionButton appointmentId={appointmentId} status={status} />
       </Group>
     </Card>
   )

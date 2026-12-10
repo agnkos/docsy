@@ -28,6 +28,7 @@ export const appointmentResponseSchema = z.object({
       }),
     }),
   }),
+  chat: z.object({ isOpen: z.boolean(), openedAt: z.date().nullable() }).nullable(),
 })
 
 export const appointmentDetailResponseSchema = appointmentResponseSchema.extend({

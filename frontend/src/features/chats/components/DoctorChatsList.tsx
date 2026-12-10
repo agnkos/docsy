@@ -5,6 +5,7 @@ import { useDoctorAppointments } from '../../appointments/hooks/useDoctorAppoint
 import DoctorChatCard from './DoctorChatCard'
 import { palette } from '../../../styles/colors'
 import { getApiErrorMessage } from '../../../api/getApiErrorMesage'
+import { getChatStatus } from '../utils'
 
 const DoctorChatsList = () => {
   const {
@@ -30,6 +31,7 @@ const DoctorChatsList = () => {
           patientName={`${appointment.patient.user.firstName} ${appointment.patient.user.lastName}`}
           date={appointment.slot.date}
           appointmentId={appointment.id}
+          status={getChatStatus(appointment.chat)}
         />
       ))}
     </Stack>
