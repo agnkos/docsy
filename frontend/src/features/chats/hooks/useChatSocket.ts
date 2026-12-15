@@ -28,20 +28,28 @@ export const useChatSocket = (appointmentId: string) => {
       socket.send(JSON.stringify({ type: 'auth', token }))
     }
 
+    const messagesKey = chatsKeys.messages(appointmentId)
+
     socket.onmessage = (e) => {
       const event = JSON.parse(e.data) as ServerEvent
       if (event.type === 'ready') {
         setIsReady(true)
         setStatus(event.status)
+        // Messages sent before joining the hub were not broadcast to this socket
+        queryClient.invalidateQueries({ queryKey: messagesKey })
       } else if (event.type === 'chat.opened' || event.type === 'chat.closed') {
         setStatus(event.type === 'chat.opened' ? 'OPEN' : 'CLOSED')
         queryClient.invalidateQueries({ queryKey: appointmentsKeys.appointments })
         queryClient.invalidateQueries({ queryKey: appointmentsKeys.appointment(appointmentId) })
       } else if (event.type === 'chat.message') {
         // setMessages((prev) => [...prev, event.message])
-        queryClient.setQueryData<ChatMessage[]>(chatsKeys.messages(appointmentId), (old = []) =>
+        queryClient.setQueryData<ChatMessage[]>(messagesKey, (old = []) =>
           old.some((message) => message.id === event.message.id) ? old : [...old, event.message],
         )
+        // An in-flight fetch would overwrite this message when it resolves
+        if (queryClient.isFetching({ queryKey: messagesKey }) > 0) {
+          queryClient.invalidateQueries({ queryKey: messagesKey })
+        }
       }
     }
 
