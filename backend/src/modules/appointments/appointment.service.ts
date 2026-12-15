@@ -17,6 +17,7 @@ const appointmentDetailSelect = {
       id: true,
       date: true,
       address: true,
+      type: true,
       doctor: {
         select: {
           id: true,
@@ -29,6 +30,7 @@ const appointmentDetailSelect = {
   patient: {
     select: { id: true, user: { select: { firstName: true, lastName: true } } },
   },
+  chat: { select: { isOpen: true, openedAt: true } },
 } satisfies Prisma.AppointmentSelect
 
 const bookAppointment = async (slotId: string, userId: string) => {
@@ -179,6 +181,7 @@ const getAppointments = async (
     sortOrder,
     limit,
     offset,
+    type,
   }: AppointmentsQuery,
 ) => {
   const where: Prisma.AppointmentWhereInput = {
@@ -187,6 +190,7 @@ const getAppointments = async (
       buildStatusFilter(user.role, { conducted, cancelled }),
       buildSearchFilter(user.role, { patient, doctor }),
       buildDateFilter({ dateFrom, dateTo }),
+      type ? { slot: { type } } : {},
     ],
   }
 

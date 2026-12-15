@@ -1,13 +1,14 @@
 import { prisma } from '../../db/prisma'
 import { NotFoundError } from '../../errors/http-error'
-import { UpdateSlotBody } from './slot.schema'
+import { SlotsQuery, UpdateSlotBody } from './slot.schema'
 
-const getAvailableSlots = async ({ specialization }: { specialization?: string }) =>
+const getAvailableSlots = async ({ specialization, type }: SlotsQuery) =>
   prisma.slot.findMany({
-    where: { booked: false, doctor: specialization ? { specialization } : undefined },
+    where: { booked: false, type, doctor: specialization ? { specialization } : undefined },
     select: {
       id: true,
       date: true,
+      type: true,
       address: true,
       booked: true,
       doctor: {
@@ -35,6 +36,7 @@ const updateSlotById = async (id: string, slotData: UpdateSlotBody) => {
     select: {
       id: true,
       date: true,
+      type: true,
       address: true,
       booked: true,
       doctor: {

@@ -1,0 +1,17 @@
+.input {
+  scrollbar-width: thin;
+  scrollbar-color: var(--mantine-color-gray-3) transparent;
+}
+
+.input::-webkit-scrollbar {
+  width: 6px;
+}
+
+.input::-webkit-scrollbar-thumb {
+  background-color: var(--mantine-color-gray-3);
+  border-radius: 3px;
+}
+
+.input::-webkit-scrollbar-track {
+  background: transparent;
+}

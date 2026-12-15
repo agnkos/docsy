@@ -1,25 +1,41 @@
 import { z } from 'zod'
+import { SlotType } from '../../../generated/prisma/enums'
 
 export const slotsQuerySchema = z.object({
   specialization: z.string().min(1).optional(),
+  type: z.enum(SlotType).optional(),
 })
 
 export type SlotsQuery = z.infer<typeof slotsQuerySchema>
 
-export const slotResponseSchema = z.object({
-  id: z.uuid(),
-  date: z.date(),
-  address: z.string(),
-  booked: z.boolean(),
-  doctor: z.object({
+export const hasAddressMatchingType = ({
+  type,
+  address,
+}: {
+  type: SlotType
+  address: string | null
+}) => (type === SlotType.CHAT ? address === null : address !== null)
+
+export const slotResponseSchema = z
+  .object({
     id: z.uuid(),
-    specialization: z.string(),
-    user: z.object({
-      firstName: z.string(),
-      lastName: z.string(),
+    date: z.date(),
+    type: z.enum(SlotType),
+    address: z.string().nullable(),
+    booked: z.boolean(),
+    doctor: z.object({
+      id: z.uuid(),
+      specialization: z.string(),
+      user: z.object({
+        firstName: z.string(),
+        lastName: z.string(),
+      }),
     }),
-  }),
-})
+  })
+  .refine(hasAddressMatchingType, {
+    message: 'Address is required for in-person slots and must be empty for chat slots',
+    path: ['address'],
+  })
 
 export type SlotResponse = z.infer<typeof slotResponseSchema>
 

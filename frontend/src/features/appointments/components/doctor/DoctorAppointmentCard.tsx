@@ -2,11 +2,13 @@ import { Box, Card, Flex, Group, Text } from '@mantine/core'
 import { Pencil } from 'lucide-react'
 
 import type { DoctorAppointment } from '../../types'
-
-import classes from './DoctorAppointmentCard.module.css'
 import { palette } from '../../../../styles/colors'
 import { paths } from '../../../../app/paths'
 import ButtonLink from '../../../../components/ui/ButtonLink'
+import ChatActionButton from '../../../chats/components/ChatActionButton'
+import { getChatStatus } from '../../../chats/utils'
+
+import classes from './DoctorAppointmentCard.module.css'
 
 type DoctorAppointmentCardProps = {
   appointment: DoctorAppointment
@@ -45,7 +47,7 @@ const DoctorAppointmentCard = ({ appointment, variant }: DoctorAppointmentCardPr
               {appointment.slot.address}
             </Text>
           </Box>
-          <Box className={classes.editButton}>
+          <Group className={classes.editButton} gap='8'>
             <ButtonLink
               leftSection={<Pencil size={16} />}
               variant='light'
@@ -54,7 +56,13 @@ const DoctorAppointmentCard = ({ appointment, variant }: DoctorAppointmentCardPr
             >
               Edit
             </ButtonLink>
-          </Box>
+            {appointment.slot.type === 'CHAT' && (
+              <ChatActionButton
+                appointmentId={appointment.id}
+                status={getChatStatus(appointment.chat)}
+              />
+            )}
+          </Group>
         </Group>
       </Card.Section>
     </Card>

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Box, Button, Card, Flex, Group, Text } from '@mantine/core'
+import { Badge, Box, Button, Card, Flex, Group, Text } from '@mantine/core'
 import { Info, Plus } from 'lucide-react'
 
 import type { AvailableSlot } from '../../types'
@@ -28,10 +28,19 @@ const SlotCard = ({ slot }: { slot: AvailableSlot }) => {
         <Card.Section inheritPadding px='18' flex={1}>
           <Group justify='space-between'>
             <Box>
-              <Group gap='2'>
+              <Group gap='10'>
                 <Text fw='600'>
                   Dr. {slot.doctor.user.firstName} {slot.doctor.user.lastName}
                 </Text>
+                {slot.type === 'CHAT' && (
+                  <Badge
+                    color='violet.6'
+                    variant='gradient'
+                    gradient={{ from: 'violet.5', to: 'lime.3', deg: 90 }}
+                  >
+                    Chat
+                  </Badge>
+                )}
                 {/* -<Text>{slot.doctor.specialization}</Text> */}
               </Group>
               <Text variant='body2' color='text.secondary'>

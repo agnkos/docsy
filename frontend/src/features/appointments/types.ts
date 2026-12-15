@@ -1,3 +1,7 @@
+import type { AppointmentChat } from '../chats/types'
+
+export type SlotType = 'IN_PERSON' | 'CHAT'
+
 export type AvailableSlot = {
   id: string
   date: string
@@ -11,6 +15,7 @@ export type AvailableSlot = {
       lastName: string
     }
   }
+  type: SlotType
 }
 
 export type CreateAppointmentBody = {
@@ -35,7 +40,9 @@ export type Appointment = {
         lastName: string
       }
     }
+    type: SlotType
   }
+  chat: AppointmentChat
 }
 
 export type DoctorAppointment = {
@@ -48,6 +55,7 @@ export type DoctorAppointment = {
     id: string
     date: string
     address: string
+    type: SlotType
   }
   patient: {
     id: string
@@ -56,12 +64,14 @@ export type DoctorAppointment = {
       lastName: string
     }
   }
+  chat: AppointmentChat
 }
 
 export type DoctorAppointmentsParams = {
-  conducted: boolean
+  conducted?: boolean
   sortOrder: 'asc' | 'desc'
   limit?: number
+  type?: SlotType
 }
 
 export type AppointmentDetail = Appointment & {

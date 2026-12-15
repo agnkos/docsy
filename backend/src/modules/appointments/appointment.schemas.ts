@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { SlotType } from '../../../generated/prisma/enums'
+
 export const createAppointmentBodySchema = z.object({
   slotId: z.uuid(),
 })
@@ -15,7 +17,8 @@ export const appointmentResponseSchema = z.object({
   slot: z.object({
     id: z.uuid(),
     date: z.date(),
-    address: z.string(),
+    type: z.enum(SlotType),
+    address: z.string().nullable(),
     doctor: z.object({
       id: z.uuid(),
       specialization: z.string(),
@@ -25,6 +28,7 @@ export const appointmentResponseSchema = z.object({
       }),
     }),
   }),
+  chat: z.object({ isOpen: z.boolean(), openedAt: z.date().nullable() }).nullable(),
 })
 
 export const appointmentDetailResponseSchema = appointmentResponseSchema.extend({
@@ -56,6 +60,7 @@ export const appointmentsQuerySchema = z.object({
   sortOrder: z.enum(['asc', 'desc']).default('asc'),
   limit: z.coerce.number().int().positive().max(100).default(20),
   offset: z.coerce.number().int().min(0).default(0),
+  type: z.enum(['CHAT', 'IN_PERSON']).optional(),
 })
 export type AppointmentsQuery = z.infer<typeof appointmentsQuerySchema>
 
