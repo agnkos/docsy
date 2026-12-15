@@ -1,4 +1,4 @@
-import { Box, Card, Group, Stack, Text } from '@mantine/core'
+import { Badge, Box, Card, Group, Stack, Text } from '@mantine/core'
 
 import type { AppointmentDetail } from '../../types'
 import { useAuthStore } from '../../../../stores/authStore'
@@ -45,9 +45,19 @@ const AppointmentInfoCard = ({ appointment }: AppointmentInfoCardProps) => {
               {appointment.slot.doctor.user.firstName} {appointment.slot.doctor.user.lastName}
             </Text>
           )}
-          <Text lh={1} textWrap='wrap'>
-            {appointment.slot.address}
-          </Text>
+          {appointment.slot.type === 'CHAT' ? (
+            <Badge
+              color='violet.6'
+              variant='gradient'
+              gradient={{ from: 'violet.5', to: 'lime.3', deg: 90 }}
+            >
+              Chat
+            </Badge>
+          ) : (
+            <Text lh={1} textWrap='wrap'>
+              {appointment.slot.address}
+            </Text>
+          )}
         </Stack>
       </Group>
     </Card>

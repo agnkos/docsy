@@ -1,5 +1,7 @@
+import PatientChatList from '../../features/chats/components/PatientChatList'
+
 const ChatsPage = () => {
-  return <div>ChatsPage</div>
+  return <PatientChatList />
 }
 
 export default ChatsPage

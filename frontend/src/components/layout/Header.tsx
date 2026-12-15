@@ -10,7 +10,14 @@ import {
   Group,
   UnstyledButton,
 } from '@mantine/core'
-import { HousePlus, CircleUserRound, LogOut, Plus, ClipboardList } from 'lucide-react'
+import {
+  HousePlus,
+  CircleUserRound,
+  LogOut,
+  Plus,
+  ClipboardList,
+  MessageSquareText,
+} from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 
 import { useAuthStore } from '../../stores/authStore'
@@ -49,6 +56,11 @@ const Header = () => {
             <Link to={paths.PROFILE} className={classes.navLink}>
               Profile
             </Link>
+            {user?.role === 'PATIENT' && (
+              <Link to={paths.PATIENT_CHATS} className={classes.navLink}>
+                Chats
+              </Link>
+            )}
           </Group>
         )}
         {isAuthenticated ? (
@@ -99,6 +111,15 @@ const Header = () => {
                 >
                   Profile
                 </Menu.Item>
+                {user?.role === 'PATIENT' && (
+                  <Menu.Item
+                    component={Link}
+                    to={paths.PATIENT_CHATS}
+                    leftSection={<MessageSquareText size={18} color={palette.ink} />}
+                  >
+                    Chats
+                  </Menu.Item>
+                )}
                 <Menu.Item color='red' leftSection={<LogOut size={18} />} onClick={() => logout()}>
                   Log out
                 </Menu.Item>
